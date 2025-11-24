@@ -4,16 +4,18 @@ function TaskDetail({ tasks, setTasks }) {
     const { id } = useParams();
     const navigate = useNavigate();
 
+    const statusOptions = ["pending", "completed"]
+    const priorityOptions = ['Low', 'Medium', 'High'];
 
     const taskId = parseInt(id);
     const [task, setTask] = useState(null);
 
     const [title, setTitle] = useState('');
-    const [status, setStatus] = useState('Pending');
-
+    const [status, setStatus] = useState('');
     const [category, setcategory] = useState('');
-    const [priority, setPriority] = useState('Low');
+    const [priority, setPriority] = useState('');
     const [dueDate, setDueDate] = useState('');
+
 
     useEffect(() => {
         const taskId = parseInt(id);
@@ -37,12 +39,13 @@ function TaskDetail({ tasks, setTasks }) {
             t.id === taskId ? { ...t, title, status, category, priority, dueDate } : t
         );
         setTasks(updatedTasks);
+        localStorage.setItem('tasks', JSON.stringify(updatedTasks));
         navigate('/tasks');
     };
 
     return (
         <div className='space-y-4'>
-            <h2 className='text-3xl font-bold'>Edit Task</h2>
+            <h2 className='text-3xl font-bold bg-red-300'>Edit Task</h2>
 
             <div className='flex flex-col gap-3'>
                 <label className='font-semibold'>Title</label>
@@ -54,22 +57,36 @@ function TaskDetail({ tasks, setTasks }) {
                 />
                 <label className='font-semibold'>Status</label>
                 <select
+                    className='border h-10'
                     value={status}
                     onChange={e => setStatus(e.target.value)}
                 >
-                    <option selected unselectable=''>select status</option>
-                    <option value='Pending'>Pending</option>
-                    <option value='Completed'>Completed</option>
+                    <option defaultValue='select options' >
+                        select status</option>
+                    {cstatusOptions.map((stat, idx) => (
+                        <option key={idx} value={stat}>{stat}</option>
+                    ))}
+
                 </select>
-                <label>Category</label>
-                <input type='text' value={category} onChange={e => setcategory(e.target.value)} />
-                <label>Priority</label>
-                <select value={priority} onChange={e => setPriority(e.target.value)}>
-                    <option>Low</option>
-                    <option>Medium</option>
-                    <option>High</option>
+                <label className='font-semibold'>Category</label>
+                <input
+                    className='border rounded shadow h-10'
+                    type='text' value={category} onChange={e => setcategory(e.target.value)} />
+                <label className='font-semibold'>Priority</label>
+                <select
+                    className='h-10'
+                    value={priority}
+                    onChange={e => setPriority(e.target.value)}>
+                    <option value='' disabled >
+                        Select priority
+                    </option>
+                    {priorityOptions.map((p, idx) => (
+                        <option key={idx} value={p}>
+                            {p}
+                        </option>
+                    ))}
                 </select>
-                <label>Due Date</label>
+                <label className='font-semibold'>Due Date</label>
                 <input type='date' value={dueDate} onChange={e => setDueDate(e.target.value)} />
                 <button
                     onClick={handleSave}
@@ -78,7 +95,7 @@ function TaskDetail({ tasks, setTasks }) {
                     Save
                 </button>
             </div>
-        </div>
+        </div >
     );
 }
 export default TaskDetail;
